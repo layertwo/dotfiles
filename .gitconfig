@@ -10,3 +10,11 @@
 [user]
     name = Lucas Messenger
     email = 1335960+layertwo@users.noreply.github.com
+[includeIf "hasconfig:remote.*.url:ssh://git@code.layertwo.dev/**"]
+    path = ~/.gitconfig-code.layertwo.dev
+[includeIf "hasconfig:remote.*.url:https://code.layertwo.dev/**"]
+    path = ~/.gitconfig-code.layertwo.dev
+[includeIf "hasconfig:remote.*.url:git@code.layertwo.dev:**/*"]
+    path = ~/.gitconfig-code.layertwo.dev
+[credential]
+    helper = osxkeychain
