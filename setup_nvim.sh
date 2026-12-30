@@ -1,19 +1,13 @@
 #!/bin/bash
 # setup script for neovim
+set -euo pipefail
+cd "$(dirname "$0")"
 
-mkdir -p ~/.config/nvim/
+mkdir -p ~/.config/nvim ~/.nvim/undo
 
-# copy init.lua
-if [ -f "$HOME/.config/nvim/init.lua" ]; then
-    if ! cmp -s .config/nvim/init.lua "$HOME/.config/nvim/init.lua"; then
-        echo "Backing up existing init.lua to init.lua.backup..."
-        cp "$HOME/.config/nvim/init.lua" "$HOME/.config/nvim/init.lua.backup"
-        cp .config/nvim/init.lua ~/.config/nvim/init.lua
-        echo "Updated init.lua"
-    else
-        echo "init.lua already up to date, skipping..."
-    fi
-else
-    cp .config/nvim/init.lua ~/.config/nvim/init.lua
-    echo "Copied init.lua"
+if [ -e ~/.config/nvim/init.lua ] && [ "$(readlink ~/.config/nvim/init.lua)" != "$PWD/.config/nvim/init.lua" ]; then
+    echo "Backing up existing init.lua to init.lua.backup..."
+    mv ~/.config/nvim/init.lua ~/.config/nvim/init.lua.backup
 fi
+ln -sf "$PWD/.config/nvim/init.lua" ~/.config/nvim/init.lua
+echo "Linked ~/.config/nvim/init.lua"

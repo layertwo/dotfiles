@@ -1,35 +1,36 @@
 #!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
 
 # """ setup homebrew """
-# install xcode command line tools
-if xcode-select -p &> /dev/null; then
-    echo "Xcode Command Line Tools already installed, skipping..."
-else
+# clt must be finished before brew can install anything
+if ! xcode-select -p &>/dev/null; then
     echo "Installing Xcode Command Line Tools..."
     xcode-select --install
+    echo "Re-run this script once the installer finishes."
+    exit 1
 fi
 
 # install homebrew
-if command -v brew &> /dev/null; then
+if command -v brew &>/dev/null; then
     echo "Homebrew already installed, skipping installation..."
 else
     echo "Installing Homebrew..."
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 
-brew doctor
+brew doctor || true
 
 # install packages from homebrew
-brew install awscli cloc curl fluxcd/tap/flux git go grep htop \
-            inetutils iproute2mac jq kubernetes-cli md5sha1sum neovim nmap obsidian openssh \
-            openssl opencode opencode-desktop podman python3 rsync screen sops tmux virtualenv visidata watch \
+brew install awscli cloc curl fluxcd/tap/flux gh git go grep htop \
+            inetutils iproute2mac jq kubernetes-cli md5sha1sum neovim nmap openssh \
+            openssl@3 opencode podman python3 rsync screen sops tmux uv visidata watch \
             wget xz zsh zsh-autosuggestions zstd
 
-
 # install packages from homebrew cask
-brew install --cask discord waterfox ghostty keepassxc keepingyouawake podman-desktop \
+brew install --cask discord waterfox ghostty keepassxc keepingyouawake opencode-desktop podman-desktop \
             proton-drive protonvpn signal obsidian the-unarchiver visual-studio-code \
-            vlc wireshark --force
+            vlc wireshark-app --force
 
 # cleanup
 brew cleanup
@@ -43,35 +44,15 @@ else
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
 fi
 
-# copy .zshrc
-if [ -f "$HOME/.zshrc" ]; then
-    if ! cmp -s .zshrc "$HOME/.zshrc"; then
-        echo "Backing up existing .zshrc to .zshrc.backup..."
-        cp "$HOME/.zshrc" "$HOME/.zshrc.backup"
-        cp .zshrc ~/.zshrc
-        echo "Updated .zshrc"
-    else
-        echo ".zshrc already up to date, skipping..."
+# """ link dotfiles """
+for f in .zshrc .gitconfig .vimrc; do
+    if [ -e "$HOME/$f" ] && [ "$(readlink "$HOME/$f")" != "$PWD/$f" ]; then
+        echo "Backing up ~/$f to ~/$f.backup"
+        mv "$HOME/$f" "$HOME/$f.backup"
     fi
-else
-    cp .zshrc ~/.zshrc
-    echo "Copied .zshrc"
-fi
-
-# """ setup git """
-if [ -f "$HOME/.gitconfig" ]; then
-    if ! cmp -s .gitconfig "$HOME/.gitconfig"; then
-        echo "Backing up existing .gitconfig to .gitconfig.backup..."
-        cp "$HOME/.gitconfig" "$HOME/.gitconfig.backup"
-        cp .gitconfig ~/.gitconfig
-        echo "Updated .gitconfig"
-    else
-        echo ".gitconfig already up to date, skipping..."
-    fi
-else
-    cp .gitconfig ~/.gitconfig
-    echo "Copied .gitconfig"
-fi
+    ln -sf "$PWD/$f" "$HOME/$f"
+    echo "Linked ~/$f"
+done
 
 # """ setup neovim """
-./setup_neovim.sh
+./setup_nvim.sh
