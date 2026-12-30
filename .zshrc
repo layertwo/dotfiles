@@ -9,9 +9,8 @@ plugins=(
     gitignore
     fluxcd
     kubectl
-    poetry-env
-    poetry
     tmux
+    uv
 )
 
 source $ZSH/oh-my-zsh.sh
